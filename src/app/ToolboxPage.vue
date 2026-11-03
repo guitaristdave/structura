@@ -10,6 +10,7 @@ import RepairReport from '../features/json/components/RepairReport.vue'
 import WorkspaceFooter from '../features/json/components/WorkspaceFooter.vue'
 import PhpArrayConverter from '../features/php-array/components/PhpArrayConverter.vue'
 import TextDiffTool from '../features/text-diff/components/TextDiffTool.vue'
+import TextCleanerTool from '../features/text-cleaner/components/TextCleanerTool.vue'
 import RegexTool from '../features/regex/components/RegexTool.vue'
 import UrlCleanerTool from '../features/url-cleaner/components/UrlCleanerTool.vue'
 import CodeEditor from '../shared/components/CodeEditor.vue'
@@ -177,6 +178,7 @@ function acceptConvertedJson(value) {
       />
 
       <TextDiffTool v-show="activeTool === 'diff'" />
+      <TextCleanerTool v-show="activeTool === 'text-cleaner'" @announce="announce" />
       <GeneratorsTool v-show="activeTool === 'generators'" />
       <Base64Tool v-show="activeTool === 'base64'" />
       <RegexTool v-show="activeTool === 'regex'" />

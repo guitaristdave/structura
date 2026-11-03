@@ -9,6 +9,7 @@ const tools = [
   { id: 'json', glyph: '{ }', label: 'JSON редактор', hint: 'Проверка и форматирование' },
   { id: 'php', glyph: '↔', label: 'JSON ↔ PHP', hint: 'Конвертер массивов' },
   { id: 'diff', glyph: '≠', label: 'Сравнение текста', hint: 'Поиск различий' },
+  { id: 'text-cleaner', glyph: 'Tx', label: 'Очистка текста', hint: 'Удаление форматирования' },
   { id: 'generators', glyph: '✦', label: 'Генераторы', hint: 'UUID, токены, timestamp' },
   { id: 'base64', glyph: '64', label: 'Base64', hint: 'Кодирование данных' },
   { id: 'regex', glyph: '.*', label: 'Regex tester', hint: 'Проверка выражений' },
