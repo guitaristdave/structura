@@ -10,6 +10,7 @@ const tools = [
   { id: 'php', glyph: '↔', label: 'JSON ↔ PHP', hint: 'Конвертер массивов' },
   { id: 'diff', glyph: '≠', label: 'Сравнение текста', hint: 'Поиск различий' },
   { id: 'text-cleaner', glyph: 'Tx', label: 'Очистка текста', hint: 'Удаление форматирования' },
+  { id: 'alphabet', glyph: 'AЯ', label: 'Латиница и кириллица', hint: 'Поиск и подсветка букв' },
   { id: 'generators', glyph: '✦', label: 'Генераторы', hint: 'UUID, токены, timestamp' },
   { id: 'base64', glyph: '64', label: 'Base64', hint: 'Кодирование данных' },
   { id: 'regex', glyph: '.*', label: 'Regex tester', hint: 'Проверка выражений' },

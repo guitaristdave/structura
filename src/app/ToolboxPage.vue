@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue'
 import { inspectJson, repairJson } from '../features/json/json-tools.js'
+import AlphabetTool from '../features/alphabet/components/AlphabetTool.vue'
 import Base64Tool from '../features/base64/components/Base64Tool.vue'
 import GeneratorsTool from '../features/generators/components/GeneratorsTool.vue'
 import ErrorDetail from '../features/json/components/ErrorDetail.vue'
@@ -179,6 +180,7 @@ function acceptConvertedJson(value) {
 
       <TextDiffTool v-show="activeTool === 'diff'" />
       <TextCleanerTool v-show="activeTool === 'text-cleaner'" @announce="announce" />
+      <AlphabetTool v-show="activeTool === 'alphabet'" />
       <GeneratorsTool v-show="activeTool === 'generators'" />
       <Base64Tool v-show="activeTool === 'base64'" />
       <RegexTool v-show="activeTool === 'regex'" />
