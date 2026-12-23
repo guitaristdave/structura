@@ -7,6 +7,7 @@ defineEmits(['update:modelValue'])
 
 const tools = [
   { id: 'json', glyph: '{ }', label: 'JSON редактор', hint: 'Проверка и форматирование' },
+  { id: 'json-diff', glyph: '±', label: 'Сравнение JSON', hint: 'Различия по полям' },
   { id: 'php', glyph: '↔', label: 'JSON ↔ PHP', hint: 'Конвертер массивов' },
   { id: 'diff', glyph: '≠', label: 'Сравнение текста', hint: 'Поиск различий' },
   { id: 'text-cleaner', glyph: 'Tx', label: 'Очистка текста', hint: 'Удаление форматирования' },

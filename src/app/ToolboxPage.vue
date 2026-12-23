@@ -9,6 +9,7 @@ import JsonToolbar from '../features/json/components/JsonToolbar.vue'
 import PageIntro from '../features/json/components/PageIntro.vue'
 import RepairReport from '../features/json/components/RepairReport.vue'
 import WorkspaceFooter from '../features/json/components/WorkspaceFooter.vue'
+import JsonDiffTool from '../features/json-diff/components/JsonDiffTool.vue'
 import PhpArrayConverter from '../features/php-array/components/PhpArrayConverter.vue'
 import TextDiffTool from '../features/text-diff/components/TextDiffTool.vue'
 import TextCleanerTool from '../features/text-cleaner/components/TextCleanerTool.vue'
@@ -171,6 +172,8 @@ function acceptConvertedJson(value) {
 
         <p class="shortcut-hint"><kbd>⌘</kbd> <span>+</span> <kbd>Enter</kbd> — быстро отформатировать</p>
       </div>
+
+      <JsonDiffTool v-show="activeTool === 'json-diff'" />
 
       <PhpArrayConverter
         v-show="activeTool === 'php'"
