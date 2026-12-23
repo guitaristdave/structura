@@ -6,7 +6,8 @@ import { compareJson } from '../json-diff.js'
 
 const labels = ['Исходный JSON', 'Изменённый JSON']
 const types = { added: 'Добавлено', removed: 'Удалено', changed: 'Изменено' }
-const pageSize = 100
+const sides = ['before', 'after']
+const markers = { added: '+', removed: '−', changed: '~' }
 const editors = []
 const sources = ref(['', ''])
 const panes = labels.map((label, i) => reactive({
@@ -18,7 +19,6 @@ const panes = labels.map((label, i) => reactive({
 }))
 const ready = computed(() => panes.every(pane => pane.validation?.valid))
 const result = shallowRef(null)
-const visibleCount = ref(pageSize)
 const summary = ref(null)
 
 function updateSource(index, text) {
@@ -30,7 +30,6 @@ function updateSource(index, text) {
 function compare() {
   if (!ready.value) return
   result.value = compareJson(panes[0].validation.value, panes[1].validation.value)
-  visibleCount.value = pageSize
   nextTick(() => summary.value?.scrollIntoView({ block: 'nearest' }))
 }
 
@@ -101,20 +100,21 @@ function jumpToError(index) {
           <span v-for="(label, type) in types" :key="type" :class="type">{{ label }} {{ result.counts[type] }}</span>
         </template>
       </header>
-      <template v-if="result.changes.length">
-        <div class="columns result-label"><span>Путь</span><span>Было</span><span>Стало</span></div>
-        <div v-for="change in result.changes.slice(0, visibleCount)" :key="change.path" class="columns change">
-          <div class="path">
-            <span :class="change.type">{{ types[change.type] }}</span>
-            <code>{{ change.path }}</code>
-          </div>
-          <code :class="{ removed: change.before !== undefined }">{{ JSON.stringify(change.before) ?? '—' }}</code>
-          <code :class="{ added: change.after !== undefined }">{{ JSON.stringify(change.after) ?? '—' }}</code>
+      <div class="columns result-label">
+        <span v-for="label in labels" :key="label">{{ label }}</span>
+      </div>
+      <div class="documents">
+        <div v-for="(row, index) in result.rows" :key="index" class="columns">
+          <code
+            v-for="side in sides"
+            :key="side"
+            class="line"
+            :class="row[side] === undefined ? 'gap' : row.type"
+            :title="row.path"
+            :data-marker="row[side] === undefined ? '' : markers[row.type]"
+          >{{ row[side] }}</code>
         </div>
-        <button v-if="visibleCount < result.changes.length" type="button" class="tool-button more" @click="visibleCount += pageSize">
-          Показать ещё (осталось {{ result.changes.length - visibleCount }})
-        </button>
-      </template>
+      </div>
     </section>
   </section>
 </template>
@@ -164,24 +164,55 @@ function jumpToError(index) {
 .diff-actions { grid-column: 1 / -1; padding: 12px; border-top: 1px solid var(--border); }
 .compare-button { margin-left: auto; min-height: 40px; padding: 0 24px; font-weight: 700; cursor: pointer; }
 .diff-result { margin-top: 18px; }
-.result-header { min-height: 60px; gap: 8px 18px; font-variant-numeric: tabular-nums; }
+.result-header {
+  min-height: 60px;
+  gap: 8px 18px;
+  scroll-margin-bottom: min(45vh, 400px);
+  font-variant-numeric: tabular-nums;
+}
 .result-header strong { margin-right: auto; font-size: 14px; }
 .added { color: var(--positive); }
 .removed { color: var(--negative); }
 .changed { color: var(--changed); }
-.columns {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--border);
+.columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.columns > * + * { border-left: 1px solid var(--border); }
+.result-label {
+  border-block: 1px solid var(--border);
   color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
 }
-.columns > * { padding: 12px 18px; }
-.result-label, .path span { font-size: 11px; font-weight: 600; }
-.change code { font: 12px/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
-.path { display: grid; gap: 4px; color: var(--text-soft); }
-.change > code { border-left: 1px solid var(--border); }
-.change > code.added, .change > code.removed { background: color-mix(in srgb, currentColor 5%, transparent); }
-.more { display: block; margin: 8px auto; }
+.result-label span { padding: 12px 18px; }
+.documents {
+  counter-reset: left-line right-line;
+  padding-block: 12px;
+  background: var(--surface-soft);
+  color: var(--text-soft);
+}
+.line {
+  position: relative;
+  padding: 1px 14px 1px 64px;
+  font: 13px/1.75 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.line:not(.gap):first-child { counter-increment: left-line; }
+.line:not(.gap):last-child { counter-increment: right-line; }
+.line::before, .line::after {
+  position: absolute;
+  top: 1px;
+  user-select: none;
+  text-align: right;
+}
+.line::before { left: 0; width: 36px; color: var(--muted); font-size: 11px; line-height: 23px; }
+.line:not(.gap):first-child::before { content: counter(left-line); }
+.line:not(.gap):last-child::before { content: counter(right-line); }
+.line::after { left: 44px; content: attr(data-marker); font-weight: 700; }
+.line.gap { background: color-mix(in srgb, var(--muted) 6%, transparent); }
+.line.added, .line.removed, .line.changed {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  box-shadow: inset 3px 0 currentColor;
+}
 
 @media (max-width: 640px) {
   .diff-input-card { grid-template-columns: minmax(0, 1fr); }
@@ -189,11 +220,10 @@ function jumpToError(index) {
   .code-editor { height: 190px; }
   .result-header strong { width: 100%; }
   .result-header { gap: 8px 12px; }
-  .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .columns > * { padding: 10px 12px; }
-  .result-label span:first-child { display: none; }
-  .path { grid-column: 1 / -1; }
-  .change > code:first-of-type { border-left: 0; }
+  .result-label span { padding: 10px 12px; font-size: 11px; }
+  .line { padding-inline: 20px 6px; font-size: 11px; }
+  .line::before { display: none; }
+  .line::after { left: 7px; }
 }
 @media (max-width: 480px) {
   .diff-actions { justify-content: space-between; }
